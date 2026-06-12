@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chinese Dialogue to Audio</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; height: 220px; font-size: 1rem; font-family: inherit; }
+    .flash { color: #b00020; margin: 0.5rem 0; }
+    .hint { color: #555; font-size: 0.9rem; }
+    button { font-size: 1rem; padding: 0.5rem 1.5rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Chinese Dialogue &rarr; Audio</h1>
+  <p class="hint">
+    Enter one turn per line as <code>Speaker：text</code> (e.g. <code>老师：你好</code>,
+    <code>学生：你好！</code>). Lines without a speaker are read as narration (旁白).
+    Each speaker gets a different voice.
+  </p>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <p class="flash">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="post" action="{{ url_for('generate') }}" enctype="multipart/form-data">
+    <textarea name="script" placeholder="老师：最近班上流行什么？&#10;学生：最近班上流行打工。"></textarea>
+    <p class="hint">...or upload a .txt file instead:</p>
+    <input type="file" name="file" accept=".txt">
+    <p class="hint">
+      For speakers without a fixed voice (e.g. not 旁白/老师/学生), which voice goes first?
+    </p>
+    <label><input type="radio" name="voice_order" value="female" checked> Female voice first</label>
+    <label style="margin-left: 1rem;"><input type="radio" name="voice_order" value="male"> Male voice first</label>
+
+    <p class="hint">Speaking speed:</p>
+    <label><input type="radio" name="speed" value="normal" checked> Normal</label>
+    <label style="margin-left: 1rem;"><input type="radio" name="speed" value="slow"> Slower</label>
+    <br>
+    <button type="submit">Generate &amp; Download MP3</button>
+  </form>
+</body>
+</html>
